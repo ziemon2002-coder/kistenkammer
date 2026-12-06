@@ -48,6 +48,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 .crate{width:min(300px,70vw,32dvh)}
 .tiers{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;width:100vw;padding:2px 14px 8px;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .tiers::-webkit-scrollbar{display:none}
+.tiers{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent)}
 .tier{flex:0 0 auto;scroll-snap-align:center}
 .panel{left:0!important;right:0!important;width:auto!important;top:auto!important;bottom:var(--nav)!important;height:min(66dvh,640px)!important;border-left:0!important;border-right:0!important}
 .tree{touch-action:none}
@@ -76,6 +77,9 @@ const mNavSync=()=>{const r=inVault?'v':inShop?'l':'k';document.querySelectorAll
  document.querySelectorAll('#mnav button[data-mt]').forEach(b=>b.classList.toggle('on',r==='k'&&tab===b.dataset.mt));const d=document.querySelector('#mnav .mdot');if(d)d.hidden=$('updot').hidden;const iv=$('invtitle').textContent.trim();const mi=document.querySelector('#mnav .minv');if(mi&&mi.textContent!==iv)mi.textContent=iv};
 $('mnav').onclick=e=>{const mt=e.target.closest('button[data-mt]');if(mt){if(document.querySelector('.vault.trapping'))return;const go=()=>document.querySelector(`#tabs [data-tab=${mt.dataset.mt}]`).click();if(inVault||inShop){mGo('k');setTimeout(go,500)}else go();setTimeout(mNavSync,50);return}const b=e.target.closest('button[data-go]');if(!b||document.querySelector('.vault.trapping'))return;mGo(b.dataset.go);mNavSync()};
 setInterval(mNavSync,300);
+// Kistenauswahl: gewählte Kiste immer in die Mitte scrollen
+let lastTierOn=null;const tierCenter=force=>{const t=$('tiers'),on=t.querySelector('.tier.sel');if(!on||(!force&&on.dataset.t===lastTierOn))return;const first=lastTierOn===null;lastTierOn=on.dataset.t;const tr=t.getBoundingClientRect(),orr=on.getBoundingClientRect();t.scrollTo({left:t.scrollLeft+orr.left-tr.left-t.clientWidth/2+orr.width/2,behavior:first?'auto':'smooth'})};
+new MutationObserver(()=>tierCenter(false)).observe($('tiers'),{childList:true,subtree:true,attributes:true,attributeFilter:['class']});setTimeout(()=>tierCenter(true),300);addEventListener('resize',()=>setTimeout(()=>tierCenter(true),200));
 // Wischen zwischen den Räumen
 let sw0=null;
 document.addEventListener('touchstart',e=>{const t=e.touches[0];sw0=e.touches.length===1&&!e.target.closest('.panel,.tree,.vcoll,.vdeko,.tiers,.spick,.reels,.reel,input,select,#mnav,.show')?{x:t.clientX,y:t.clientY,t:performance.now()}:null},{passive:true});

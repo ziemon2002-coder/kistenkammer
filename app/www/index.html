@@ -186,6 +186,7 @@ button:disabled{cursor:not-allowed;opacity:.5}
 .reveal{position:absolute;top:196px;left:0;right:0;z-index:3;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:0 14px;pointer-events:none}
 .drop{display:flex;align-items:center;gap:8px;background:#0b1a1c;border:4px solid var(--rc);box-shadow:6px 6px 0 rgba(0,0,0,.45);padding:4px 10px 4px 4px;opacity:0}
 .drop.fly{animation:fly .8s cubic-bezier(.18,.9,.3,1.15) both}
+.reveal{transition:opacity .6s ease}.reveal.fade{opacity:0}
 @keyframes fly{0%{opacity:0;transform:translate(var(--fx,0),var(--fy,0)) scale(.15)}20%{opacity:1}100%{opacity:1;transform:none}}
 .drop img{width:88px;height:88px;image-rendering:pixelated;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.5))}
 .drop{gap:14px;padding:8px 20px 8px 8px}
@@ -493,6 +494,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 .crate{width:min(300px,70vw,32dvh)}
 .tiers{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;width:100vw;padding:2px 14px 8px;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .tiers::-webkit-scrollbar{display:none}
+.tiers{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent)}
 .tier{flex:0 0 auto;scroll-snap-align:center}
 .panel{left:0!important;right:0!important;width:auto!important;top:auto!important;bottom:var(--nav)!important;height:min(66dvh,640px)!important;border-left:0!important;border-right:0!important}
 .tree{touch-action:none}
@@ -1778,7 +1780,9 @@ const showDrops=got=>{const rv=$('reveal');$('stage').style.setProperty('--rc',R
  const nd=Math.min(12,got.length);rv.className='reveal'+(nd>4?' m3':nd>2?' m2':'');
  rv.innerHTML=got.slice().sort((a,b)=>b.r-a.r).slice(0,12).map((g,i)=>`<div class="drop r${g.r}" style="--rc:${RAR[g.r].c};animation-delay:${i*70}ms">${img(g)}<div><b>${dn(g)}${g.isNew?' (neu)':''}${g.extra?' (Doppelfund)':''} ${starH(g.k)}</b><small>${RAR[g.r].n} · ${fmt(price(g))}${g.sold?' verkauft':''}</small></div></div>`).join('');
  const cb=$('crate').getBoundingClientRect(),ox=cb.left+cb.width/2,oy=cb.top+cb.height*.35;
- rv.querySelectorAll('.drop').forEach(d=>{const r=d.getBoundingClientRect();d.style.setProperty('--fx',(ox-(r.left+r.width/2))+'px');d.style.setProperty('--fy',(oy-(r.top+r.height/2))+'px');d.classList.add('fly')})};
+ rv.querySelectorAll('.drop').forEach(d=>{const r=d.getBoundingClientRect();d.style.setProperty('--fx',(ox-(r.left+r.width/2))+'px');d.style.setProperty('--fy',(oy-(r.top+r.height/2))+'px');d.classList.add('fly')});
+ // nach dem Landen 1 Sekunde zeigen, dann verblassen
+ clearTimeout(rv._ft);rv._ft=setTimeout(()=>rv.classList.add('fade'),800+(nd-1)*70+1000)};
 const afterOpen=(res,auto)=>{const b=best(res.got);showDrops(res.got);beams(b.r,auto);fx(b.r,auto);sfx.rarity(b.r,auto);if(b.r>=4)showcase(b);renderRecent(true)};
 // Walzen-Animation: Items laufen durch und bleiben beim Gewinn unter der Markierung stehen
 const fakeName=t=>{const w=weights().map(Math.sqrt),tot=w.reduce((a,b)=>a+b,0);let x=Math.random()*tot,r=0;while(r<w.length-1&&x>=w[r]){x-=w[r];r++}const l=pool(r,t);return l[Math.floor(Math.random()*l.length)]};
@@ -2384,6 +2388,9 @@ const mNavSync=()=>{const r=inVault?'v':inShop?'l':'k';document.querySelectorAll
  document.querySelectorAll('#mnav button[data-mt]').forEach(b=>b.classList.toggle('on',r==='k'&&tab===b.dataset.mt));const d=document.querySelector('#mnav .mdot');if(d)d.hidden=$('updot').hidden;const iv=$('invtitle').textContent.trim();const mi=document.querySelector('#mnav .minv');if(mi&&mi.textContent!==iv)mi.textContent=iv};
 $('mnav').onclick=e=>{const mt=e.target.closest('button[data-mt]');if(mt){if(document.querySelector('.vault.trapping'))return;const go=()=>document.querySelector(`#tabs [data-tab=${mt.dataset.mt}]`).click();if(inVault||inShop){mGo('k');setTimeout(go,500)}else go();setTimeout(mNavSync,50);return}const b=e.target.closest('button[data-go]');if(!b||document.querySelector('.vault.trapping'))return;mGo(b.dataset.go);mNavSync()};
 setInterval(mNavSync,300);
+// Kistenauswahl: gewählte Kiste immer in die Mitte scrollen
+let lastTierOn=null;const tierCenter=force=>{const t=$('tiers'),on=t.querySelector('.tier.sel');if(!on||(!force&&on.dataset.t===lastTierOn))return;const first=lastTierOn===null;lastTierOn=on.dataset.t;const tr=t.getBoundingClientRect(),orr=on.getBoundingClientRect();t.scrollTo({left:t.scrollLeft+orr.left-tr.left-t.clientWidth/2+orr.width/2,behavior:first?'auto':'smooth'})};
+new MutationObserver(()=>tierCenter(false)).observe($('tiers'),{childList:true,subtree:true,attributes:true,attributeFilter:['class']});setTimeout(()=>tierCenter(true),300);addEventListener('resize',()=>setTimeout(()=>tierCenter(true),200));
 // Wischen zwischen den Räumen
 let sw0=null;
 document.addEventListener('touchstart',e=>{const t=e.touches[0];sw0=e.touches.length===1&&!e.target.closest('.panel,.tree,.vcoll,.vdeko,.tiers,.spick,.reels,.reel,input,select,#mnav,.show')?{x:t.clientX,y:t.clientY,t:performance.now()}:null},{passive:true});
