@@ -22,6 +22,7 @@ rep("hy:Math.round(VH*.79),hw,hh:","hy:Math.round(VH*.7),hw,hh:")
 # --- Texte für Touch ---
 rep("Über einen Skill fahren für Details","Antippen für Details, nochmal antippen zum Kaufen")
 rep("Klicken zum Weiterspielen","Tippen zum Weiterspielen")
+rep("'<small>Mehrere Kisten auf einmal: Mehrfach-Öffnen im Skilltree</small>'","'<small>Gedrückt halten: schnell öffnen · Mehrere Kisten auf einmal: Mehrfach-Öffnen im Skilltree</small>'")
 rep("Klicken zum Kaufen","Nochmal antippen zum Kaufen")
 rep("Klicken zum Verkaufen","Nochmal antippen zum Verkaufen")
 s=s.replace("anklicken: ${n}x öffnen","antippen: ${n}x öffnen").replace("anklicken zum Öffnen","antippen zum Öffnen")
@@ -64,6 +65,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 .dgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .armed{outline:3px solid var(--gold2);outline-offset:2px}
 #tipbox{max-width:min(320px,calc(100vw - 16px))}
+#crate{touch-action:none;-webkit-touch-callout:none}#crate.holding{filter:drop-shadow(0 0 10px var(--gold2)) drop-shadow(0 8px 0 rgba(0,0,0,.35))}
 .hint{font-size:14px}.status{font-size:12px}.sw{font-size:14px}
 @media(max-height:760px){.crate{width:min(230px,60vw,27dvh)}.status{display:none}.sw{font-size:12px;margin-top:2px}.hint{font-size:12px}.tier{padding:4px 8px}.cnt{margin-top:2px}.top{top:68px}.recent .slot,.slot{width:50px;height:50px}.slot img{width:40px;height:40px}}
 '''
@@ -87,6 +89,15 @@ document.addEventListener('touchend',e=>{if(!sw0)return;const t=e.changedTouches
  if(dt>700||Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*.6||document.querySelector('.vault.trapping')||collOpen||dekoOpen)return;
  const r=inVault?'v':inShop?'l':'k';const nx=dx<0?{l:'k',k:'v',v:'v'}[r]:{v:'k',k:'l',l:'l'}[r];if(nx!==r){mGo(nx);mNavSync()}},{passive:true});
 // Antippen: erst Details zeigen, zweites Antippen kauft bzw. verkauft
+
+// Gedrückt halten auf die Kiste: Kisten schnell hintereinander öffnen (Walzen werden dabei übersprungen)
+let holdT=0,holdI=0,holding=false,holdSkip=null,holdShow=0,holdUsed=false;
+const holdStop=()=>{clearTimeout(holdT);clearInterval(holdI);holdT=holdI=0;if(holding){holding=false;$('crate').classList.remove('holding');if(holdSkip!==null){S.skip=holdSkip;holdSkip=null}}};
+$('crate').addEventListener('pointerdown',e=>{if(e.button)return;holdStop();holdUsed=false;holdT=setTimeout(()=>{holding=true;holdUsed=true;holdSkip=S.skip;S.skip=true;$('crate').classList.add('holding');if(navigator.vibrate)navigator.vibrate(15);
+ holdI=setInterval(()=>{if(!$('show').hidden){if(!holdShow)holdShow=performance.now();else if(performance.now()-holdShow>1200){holdShow=0;hideShow()}return}holdShow=0;if(busy)return;if(canOpen()){holdStop();manualOpen();return}manualOpen()},60)},380)});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>$('crate').addEventListener(ev,holdStop));
+$('crate').addEventListener('click',e=>{if(holdUsed){holdUsed=false;e.stopImmediatePropagation();e.preventDefault()}},true);
+$('crate').addEventListener('contextmenu',e=>e.preventDefault());
 let armedEl=null;
 document.addEventListener('mousemove',e=>{if(armedEl)e.stopImmediatePropagation()},true);
 document.addEventListener('click',e=>{const el=e.target.closest('[data-u],[data-sell]');if(!el){if(armedEl){armedEl.classList.remove('armed');armedEl=null}return}
