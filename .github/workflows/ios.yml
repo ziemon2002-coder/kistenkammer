@@ -14,11 +14,11 @@ jobs:
       run:
         working-directory: app
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 24
 
       - name: Capacitor installieren
         run: npm install @capacitor/core@latest @capacitor/cli@latest @capacitor/ios@latest
@@ -56,7 +56,7 @@ jobs:
           cp -R "$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app" "$RUNNER_TEMP/out/Payload/"
           cd "$RUNNER_TEMP/out" && zip -qr Kistenkammer.ipa Payload && ls -la
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: Kistenkammer-ipa
           path: ${{ runner.temp }}/out/Kistenkammer.ipa
