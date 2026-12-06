@@ -19,10 +19,12 @@ rep("const buildBg=()=>{BW=Math.ceil(innerWidth/4);BH=Math.ceil(innerHeight/4);"
 rep("const buildVault=()=>{VW=Math.ceil(innerWidth/4);VH=Math.ceil(innerHeight/4);","const buildVault=()=>{VW=Math.ceil(innerWidth/PXS());VH=Math.ceil(innerHeight/PXS());")
 rep("SW=Math.ceil(innerWidth/4);SH=Math.ceil(innerHeight/4);","SW=Math.ceil(innerWidth/PXS());SH=Math.ceil(innerHeight/PXS());")
 rep("hy:Math.round(VH*.79),hw,hh:","hy:Math.round(VH*.7),hw,hh:")
+# Gemälde am Handy nicht größer werden lassen, wenn die Kiste kleiner ist
+rep("h=Math.max(Math.min(160,innerHeight*.2),Math.min(innerHeight*.45,360,","h=Math.max(Math.min(120,innerHeight*.15),Math.min(innerHeight*.2,360,")
 # --- Texte für Touch ---
 rep("Über einen Skill fahren für Details","Antippen für Details, nochmal antippen zum Kaufen")
 rep("Klicken zum Weiterspielen","Tippen zum Weiterspielen")
-rep("'<small>Mehrere Kisten auf einmal: Mehrfach-Öffnen im Skilltree</small>'","'<small>Gedrückt halten: schnell öffnen · Mehrere Kisten auf einmal: Mehrfach-Öffnen im Skilltree</small>'")
+rep("'<small>Mehrere Kisten auf einmal: Mehrfach-Öffnen im Skilltree</small>'","''")
 rep("Klicken zum Kaufen","Nochmal antippen zum Kaufen")
 rep("Klicken zum Verkaufen","Nochmal antippen zum Verkaufen")
 s=s.replace("anklicken: ${n}x öffnen","antippen: ${n}x öffnen").replace("anklicken zum Öffnen","antippen zum Öffnen")
@@ -46,7 +48,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 .tstats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 8px 8px!important}.tstats::-webkit-scrollbar{display:none}.ts{flex:0 0 auto}
 .tabs{bottom:calc(var(--nav) + 8px)!important}
 .tab{min-height:46px}
-.crate{width:min(300px,70vw,32dvh)}
+.crate{width:min(225px,52vw,24dvh)}
 .tiers{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;width:100vw;padding:2px 14px 8px;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .tiers::-webkit-scrollbar{display:none}
 .tiers{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent)}
@@ -68,7 +70,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 #tipbox{max-width:min(320px,calc(100vw - 16px))}
 #crate{touch-action:none;-webkit-touch-callout:none}#crate.holding{filter:drop-shadow(0 0 10px var(--gold2)) drop-shadow(0 8px 0 rgba(0,0,0,.35))}
 .hint{font-size:14px}.status{font-size:12px}.sw{font-size:14px}
-@media(max-height:760px){.crate{width:min(230px,60vw,27dvh)}.status{display:none}.sw{font-size:12px;margin-top:2px}.hint{font-size:12px}.tier{padding:4px 8px}.cnt{margin-top:2px}.top{top:68px}.recent .slot,.slot{width:50px;height:50px}.slot img{width:40px;height:40px}}
+@media(max-height:760px){.crate{width:min(172px,45vw,20dvh)}.status{display:none}.sw{font-size:12px;margin-top:2px}.hint{font-size:12px}.tier{padding:4px 8px}.cnt{margin-top:2px}.top{top:68px}.recent .slot,.slot{width:50px;height:50px}.slot img{width:40px;height:40px}}
 '''
 rep("</style>",css+"</style>",1) if s.count("</style>")==1 else None
 if css not in s:
