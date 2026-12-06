@@ -858,11 +858,14 @@ try{const raw=localStorage.getItem(KEY);
  if(raw){const o=JSON.parse(raw);S={...S,...o,up:{...S.up,...o.up},st:{...S.st,...o.st}}}
  else{const old=localStorage.getItem('kistenkammer-v1');if(old){const o=JSON.parse(old);S.coins=(o.coins||0)+(o.inv||[]).reduce((a,i)=>a+i.v,0);S.tier=o.tier||0;S.unlocked=o.unlocked||0;S.up={...S.up,...o.up};S.st={...S.st,...o.st};S.autoOn=!!(o.up&&o.up.auto)}}
 }catch(e){}
-if(!S.tv){const M=[0,2,4,6,7];S.tier=M[S.tier]??0;S.unlocked=M[S.unlocked]??0;S.tv=2}
+const normS=()=>{if(!S.tv){const M=[0,2,4,6,7];S.tier=M[S.tier]??0;S.unlocked=M[S.unlocked]??0;S.tv=2}
 if(!Array.isArray(S.nodes))S.nodes=[];if(S.shopLv==null)S.shopLv=0;
 S.deco={own:{},wall:'stein',floor:'dielen',shelf:'holz',on:[],swall:'bretter',sfloor:'dielen',sshelf:'holz',son:[],...(S.deco||{})};if(!Array.isArray(S.deco.on))S.deco.on=[];if(!Array.isArray(S.deco.son))S.deco.son=[];calcUp();
-S.inv=S.inv.filter(i=>ITEMS[i.name]);for(const k in S.found)if(!ITEMS[k])delete S.found[k];S.shop=S.shop.map(i=>i&&ITEMS[i.name]?i:null);S.recent=S.recent.filter(n=>ITEMS[n.split('|')[0]]);
-const save=()=>{S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+S.inv=S.inv.filter(i=>ITEMS[i.name]);for(const k in S.found)if(!ITEMS[k])delete S.found[k];S.shop=S.shop.map(i=>i&&ITEMS[i.name]?i:null);S.recent=S.recent.filter(n=>ITEMS[n.split('|')[0]]);};normS();
+const localT=localStorage.getItem(KEY)?(S.last||0):0;
+let cloudRef=null,cloudBusy=false,cloudLast='',cloudAt=0;
+const cloudPush=async force=>{if(!cloudRef||cloudBusy)return;const now=Date.now();if(!force&&now-cloudAt<15000)return;const j=JSON.stringify({...S,last:0});if(j===cloudLast)return;cloudBusy=true;cloudAt=now;try{await cloudRef.set({j:JSON.stringify(S),t:S.last});cloudLast=j}catch(e){if(e&&e.code==='invalid_argument'||e&&e.code==='revoked')cloudRef=null}cloudBusy=false};
+const save=force=>{S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudPush(force===true)};
 const fmt=n=>{n=Math.floor(n);if(n<10000)return n.toLocaleString('de-DE');const u=['','Tsd.','Mio.','Mrd.','Bio.','Brd.','Trio.'];let i=0;while(n>=1000&&i<u.length-1){n/=1000;i++}return n.toLocaleString('de-DE',{maximumFractionDigits:n<100?1:0})+' '+u[i]};
 const foundCount=()=>Object.keys(S.found).length;
 const setDone=si=>SETS[si].items.every(([n])=>S.found[n]);
@@ -2423,7 +2426,19 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-u],[data-
  const r=el.getBoundingClientRect();el.dispatchEvent(new MouseEvent('mouseover',{bubbles:true,clientX:r.left+r.width/2,clientY:r.top}));
  const tb=$('tipbox');if(tb&&!tb.hidden){const w=tb.offsetWidth,h=tb.offsetHeight;tb.style.transform=`translate(${Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))}px,${r.top-h-10<8?r.bottom+10:r.top-h-10}px)`}},true);
 setInterval(save,5000);
-addEventListener('beforeunload',save);
+addEventListener('beforeunload',()=>save(true));addEventListener('pagehide',()=>save(true));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save(true)});
+// Cloud-Speicher (nur im claude.ai-Link, angemeldet): Spielstand pro Person, geräteübergreifend
+const applyCloud=(o,done)=>{if(busy||trap){setTimeout(()=>applyCloud(o,done),500);return}
+ S={...fresh(),...o,up:{...fresh().up,...o.up},st:{...fresh().st,...o.st}};normS();shownLv=null;pour=null;drops=[];custs=[];
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ renderShop();buildShop();$('stage').classList.remove('open');$('autosell').value=S.autoSell;$('crate').innerHTML=crateSvg(S.tier);$('reveal').innerHTML='';partOn.clear();treeBuilt=false;calcUp();buildBg();buildVault();
+ $('vcoins').textContent=fmt(S.vCoins||0);renderRecent();render();toast('Spielstand geladen');done()};
+(async()=>{try{const c=window.claude;if(!c||!c.use)return;const [db,u]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!u)return;const id=await u.id();if(!id)return;
+ const ref=db.collection('data/users/'+id).doc('save');const sn=await ref.get();
+ const go=()=>{cloudRef=ref;save(true)};
+ if(sn.exists){const d=sn.data();if(d&&d.j&&(d.t||0)>localT){applyCloud(JSON.parse(d.j),go);return}}
+ go()}catch(e){}})();
 }
 </script>
 </body>
