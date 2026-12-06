@@ -57,7 +57,8 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 .vopen{bottom:calc(var(--nav) + 10px)!important;min-height:52px!important;padding:0 18px!important}
 .vdekob{left:8px!important;bottom:calc(var(--nav) + 76px)!important;min-height:44px!important;padding:0 12px!important}.vdekob span{display:inline!important;font-size:10px}
 .vcbar{top:calc(10px + env(safe-area-inset-top))}
-.supg{bottom:calc(var(--nav) + 10px)!important;min-width:calc(100vw - 24px)!important}
+.shop .vcbar{left:10px!important;transform:none!important}.shop .vcbar .vcb{align-items:flex-start;text-align:left}
+.supg{top:calc(6px + env(safe-area-inset-top))!important;right:6px!important;bottom:auto!important;left:auto!important;max-width:128px!important;min-width:0!important;min-height:40px!important;padding:3px 6px!important;font-size:9px!important;line-height:1.25}.supg small{font-size:11px!important;margin-top:2px!important}
 .slvl{display:none}
 .shint{top:calc(96px + env(safe-area-inset-top))!important;bottom:auto!important;left:12px!important;width:calc(100vw - 24px)!important;text-align:center;font-size:12px!important}
 .spick{width:calc(100vw - 16px)!important}
