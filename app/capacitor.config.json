@@ -1,0 +1,11 @@
+{
+  "appId": "com.kistenkammer.spiel",
+  "appName": "Kistenkammer",
+  "webDir": "www",
+  "backgroundColor": "#0d2326",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0d2326",
+    "scrollEnabled": false
+  }
+}

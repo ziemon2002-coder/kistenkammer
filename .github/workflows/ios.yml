@@ -1,0 +1,62 @@
+name: iOS-App bauen (.ipa)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['app/**', '.github/workflows/ios.yml']
+
+jobs:
+  ipa:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Capacitor installieren
+        run: npm install @capacitor/core@latest @capacitor/cli@latest @capacitor/ios@latest
+
+      - name: iOS-Projekt erzeugen
+        run: |
+          npx cap add ios --packagemanager SPM
+          npx cap sync ios
+
+      - name: Symbol, Startbild und Einstellungen
+        run: |
+          ICON=$(find ios/App/App/Assets.xcassets/AppIcon.appiconset -name '*.png' | head -1)
+          cp res/icon-1024.png "$ICON"
+          for f in $(find ios/App/App/Assets.xcassets/Splash.imageset -name '*.png'); do cp res/splash-2732.png "$f"; done
+          PL=ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Delete :UISupportedInterfaceOrientations" $PL || true
+          /usr/libexec/PlistBuddy -c "Add :UISupportedInterfaceOrientations array" $PL
+          /usr/libexec/PlistBuddy -c "Add :UISupportedInterfaceOrientations:0 string UIInterfaceOrientationPortrait" $PL
+          /usr/libexec/PlistBuddy -c "Delete :UISupportedInterfaceOrientations~ipad" $PL || true
+          /usr/libexec/PlistBuddy -c "Add :UISupportedInterfaceOrientations~ipad array" $PL
+          /usr/libexec/PlistBuddy -c "Add :UISupportedInterfaceOrientations~ipad:0 string UIInterfaceOrientationPortrait" $PL
+          /usr/libexec/PlistBuddy -c "Add :UIStatusBarHidden bool true" $PL || /usr/libexec/PlistBuddy -c "Set :UIStatusBarHidden true" $PL
+          /usr/libexec/PlistBuddy -c "Set :UIViewControllerBasedStatusBarAppearance false" $PL || /usr/libexec/PlistBuddy -c "Add :UIViewControllerBasedStatusBarAppearance bool false" $PL
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Kistenkammer" $PL || true
+
+      - name: App bauen (ohne Signatur)
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tail -40
+
+      - name: .ipa verpacken
+        run: |
+          mkdir -p "$RUNNER_TEMP/out/Payload"
+          cp -R "$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app" "$RUNNER_TEMP/out/Payload/"
+          cd "$RUNNER_TEMP/out" && zip -qr Kistenkammer.ipa Payload && ls -la
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kistenkammer-ipa
+          path: ${{ runner.temp }}/out/Kistenkammer.ipa

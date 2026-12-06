@@ -1,0 +1,6 @@
+{
+  "name": "kistenkammer-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "iOS-Hülle (Capacitor) für die Handyversion der Kistenkammer"
+}
