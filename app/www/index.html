@@ -1291,7 +1291,7 @@ const drawHatch=(ax,hy,open)=>{const hw=HATCH_W,x0=Math.round(ax-hw/2);
   if(i===L-2){vx.fillStyle='#9a9aa6';vx.fillRect(px,py,1,1)}}}};
 const drawVault=()=>{if(!vwall)return;vx.drawImage(vwall,0,0);
  if(VW>160){const y=Math.round(VH*.32),cen=pileCX()>VW*.4;torch(Math.round(VW*(cen?.3:.1)),y,torchF,vx);torch(Math.round(VW*(cen?.7:.52)),y,(torchF+2)%4,vx)}
- if(trap){drawTrap();return}drawPile();drawPour();drawFloorDoor(0,0)};
+ if(trap){drawTrap();return}drawFloorDoor(0,0);drawPile();drawPour()};
 /* ---------- Goldhaufen und Goblins ---------- */
 let pileLv=-1,pileCv=null,torchF=0,lastTorch=0,lastFrame=0;
 // Goldhaufen: wächst logarithmisch bis 1 Billion Münzen, mit Schätzen, abgefallenen und herunterrollenden Münzen
@@ -1312,16 +1312,18 @@ const startTrap=done=>{if(pour){shownLv=pour.to;pour=null}drops=[];
 const trapRumble=()=>{try{if(!S.sfx||!ac||!sBus)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(55,t);o.frequency.exponentialRampToValueAtTime(28,t+3);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.4);g.gain.exponentialRampToValueAtTime(.0001,t+3.4);o.connect(g);g.connect(sBus);o.start(t);o.stop(t+3.5)}catch(e){}};
 const drawTrap=()=>{const T=trap,now=performance.now(),t=(now-T.t0)/1000,{hx,hy,hw,hh}=T,R=(x,y,a,b,c)=>{vx.fillStyle=c;vx.fillRect(x,y,a,b)};
  const open=t<.3?0:t<1.3?(t-.3):t<3.3?1:t<3.9?1-(t-3.3)/.6:0,drain=Math.max(0,Math.min(1,(t-1)/2.2)),e=drain*drain*(3-2*drain);
+ drawFloorDoor(open,t);
  // Gold zieht sich zum Loch zusammen und versinkt
  if(e<1){const tc=T.tc||(T.tc=document.createElement('canvas'));tc.width=VW;tc.height=VH;const g=tc.getContext('2d');
   const sx=1-e*.97,sy=1-e,wob=Math.sin(t*9)*e*2;g.save();g.translate(hx+wob,hy+e*hh);g.scale(sx,sy);g.translate(-hx,-hy);g.drawImage(T.snap,0,0);g.restore();
   // Rand weich zum Loch hin zusammenziehen, damit keine eckige Kante entsteht
   const big=Math.hypot(VW,VH)*1.2,fit=Math.max(4,VW*.5*sx),r=fit*1.1+(big-fit)*Math.max(0,1-e*15),rg=g.createRadialGradient(hx,hy,r*.5,hx,hy,r);rg.addColorStop(0,'#000');rg.addColorStop(1,'rgba(0,0,0,0)');
   g.globalCompositeOperation='destination-in';g.fillStyle=rg;g.fillRect(0,0,VW,VH);g.globalCompositeOperation='source-over';
+  // Die Öffnung bricht durch das Gold: über der Klappe verschwindet das Gold, sobald sie aufgeht
+  if(open>0){const k=Math.min(1,open*1.25),bw2=hw*.86;g.globalCompositeOperation='destination-out';g.fillStyle='#000';g.beginPath();g.moveTo(hx-bw2*k,hy-hh*k);g.lineTo(hx+bw2*k,hy-hh*k);g.lineTo(hx+hw*k,hy+hh*k);g.lineTo(hx-hw*k,hy+hh*k);g.closePath();g.fill();g.globalCompositeOperation='source-over'}
   const lim=VH-(VH-hy)*Math.min(1,e*1.6);vx.save();vx.beginPath();vx.rect(0,0,VW,lim);vx.ellipse(hx,hy,hw,hh,0,0,Math.PI*2);vx.clip();vx.drawImage(tc,0,0);vx.restore()}
  // Münzen fliegen ins Loch
  if(t>.9&&t<3.1&&T.c0>0)for(let i=0;i<4;i++)T.parts.push({x:hx+(Math.random()-.5)*VW*.7*(1-e),y:hy-Math.random()*VH*.45*(1-e)-4,vx:0,vy:-Math.random()*1.5,c:Math.random()<.85?(Math.random()<.5?'#f2b631':'#ffe070'):['#e04040','#40a0e0','#40c060','#c060e0'][Math.random()*4|0]});
- drawFloorDoor(open,t);
  // Partikel fallen in die Öffnung
  T.parts=T.parts.filter(p=>{const dx=hx-p.x,dy=hy-p.y;p.vx+=dx*.012;p.vy+=dy*.012+.08;p.vx*=.9;p.vy*=.92;p.x+=p.vx*1.6;p.y+=p.vy*1.6;
   if(Math.abs(hx-p.x)<hw*.7&&Math.abs(hy-p.y)<hh*.8&&p.vy>0)return false;R(p.x|0,p.y|0,2,2,p.c);R(p.x|0,p.y|0,1,1,'#fff6c0');return true});
