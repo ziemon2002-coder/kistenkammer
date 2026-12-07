@@ -2223,54 +2223,25 @@ const drawPerson=c=>{const PK=CSC(),X0=Math.round(c.x),Y0=Math.round(c.y-c.hop);
  else if(c.hat==='hood'){P(-4,hy-2,7,3,T);P(-3,hy-3,5,1,T);P(-5,hy,2,7,T);P(2,hy-1,2,2,T);P(-4,hy-2,1,3,TL);P(-3,hy+1,5,1,'rgba(0,0,0,.35)');P(-4,top,9,2,T);P(-4,top,9,1,TL);P(-5,hy+2,1,5,TD)}
  else if(c.hat==='cap'){P(-4,hy-2,8,2,'#c03030');P(-3,hy-3,6,1,'#d84040');P(-4,hy-1,8,1,'#901818');P(-4,hy-6,1,4,'#f0f0e0');P(-5,hy-8,1,3,'#f0f0e0');P(-3,hy-5,1,1,'#d0d0c0');P(1,hy-2,1,1,GO)}
  sx2.globalAlpha=1;sx2.setTransform(1,0,0,1,0,0)};
-// Verkäufer: drei Goblins übereinander in einem Trenchcoat, steht hinter der Theke
-const SELLER_Y=.845;const sellerPos=()=>[SELLER_X*100,(SH*SELLER_Y-2*40)/SH*100];
-const drawSeller=()=>{sx2.setTransform(2,0,0,2,Math.round(SW*SELLER_X),Math.round(SH*SELLER_Y));const nod=sellerNod>0?1:0,t=performance.now()/1000,bob=Math.round(Math.sin(t*1.7)*.5);
- const P=(dx,dy,w,h,c)=>{sx2.fillStyle=c;sx2.fillRect(dx,dy,w,h)},G='#5fa04a',GL='#7fc062',GD='#3f7a32',CO='#7a5a3a',CD='#4a3420',CL='#9a7650',CK='#2a1a0e';
- sx2.fillStyle='rgba(0,0,0,.4)';sx2.fillRect(-8,0,17,2);
- // Füße des unteren Goblins mit Zehen
- P(-6,-2,4,2,G);P(2,-2,4,2,G);P(-6,-1,4,1,GD);P(2,-1,4,1,GD);P(-6,-2,1,1,GL);P(5,-2,1,1,GL);
- // Mantel mit Schattierung (Licht von links)
- const top=-27+bob,hwAt=r=>Math.round(5+(r-top)/(-3-top)*2.5);
- for(let r=top;r<-2;r++){const hw=hwAt(r);P(-hw-1,r,1,1,CK);P(hw+1,r,1,1,CK);P(-hw,r,hw*2+1,1,CO);P(-hw,r,2,1,CL);P(hw-1,r,2,1,CD)}
- P(-8,-3,17,1,CK);P(-7,-4,15,1,CD);P(0,-5,1,2,CK);
- // vordere Kante des Mantels, Taschen, Gürtel, Knöpfe
- for(let r=top+4;r<-4;r++)P(0,r,1,1,CD);P(-5,-10+bob,3,1,CK);P(-5,-9+bob,3,1,CD);P(3,-10+bob,3,1,CK);P(3,-9+bob,3,1,CD);
- P(-6,-15+bob,13,2,CK);P(-1,-15+bob,3,2,'#c8a040');P(0,-15+bob,1,1,'#fff0a0');for(const by of[-21,-18,-11,-7])P(2,by+bob,1,1,CK);
- // der mittlere Goblin öffnet den Mantel und schaut heraus
- let peekHands=null;
- if(peekT>0){const e0=Math.min(1,Math.min(peekT,1600-peekT)/320),e=e0*e0*(3-2*e0),Gw=e*4.5,my=-22+bob,lk=Math.floor((1600-peekT)/450)%3-1,H=15,y0=my-2;
-  const wAt=r=>Math.round(Gw*Math.min(1,Math.sin(Math.PI*(r+.5)/H)*1.8));
-  if(Gw>.5){const S1=shade('#5fa04a',.78),S1L=shade('#5fa04a',.95),S1D=shade('#5fa04a',.58),SH1='#4a3462',SH2='#5e487a';
-   for(let r=0;r<H;r++){const w=wAt(r);if(w>0)P(-w,y0+r,2*w+1,1,'#140c06')}
-   sx2.save();sx2.beginPath();for(let r=0;r<H;r++){const w=wAt(r);if(w>0)sx2.rect(-w,y0+r,2*w+1,1)}sx2.clip();
-   P(-3,my+6,7,7,SH1);P(-3,my+6,7,1,SH2);P(-1,my+5,3,1,S1D);
-   P(-3,my,7,6,S1);P(-3,my,7,1,S1L);P(-3,my+5,7,1,S1D);P(-4,my+1,1,4,S1D);P(4,my+1,1,4,S1D);P(-5,my+1,1,2,S1);P(5,my+1,1,2,S1);P(-5,my+1,1,1,'#b87a7a');P(5,my+1,1,1,'#b87a7a');
-   const ex=lk>0?1:lk<0?-1:0;P(-2,my+2,2,2,'#e8e0b8');P(1,my+2,2,2,'#e8e0b8');P(-2+(ex>0?1:0),my+2+(ex?0:1),1,1,'#1a1008');P(1+(ex>0?1:0),my+2+(ex?0:1),1,1,'#1a1008');P(0,my+3,1,1,S1D);P(-1,my+4,3,1,'#2a1a10');
-   // weicher Schatten: oben vom Kragen, an den Rändern von den Mantelklappen
-   P(-6,y0,13,3,'rgba(10,6,2,.35)');P(-6,y0,13,1,'rgba(10,6,2,.3)');for(let r=0;r<H;r++){const w=wAt(r);if(w>1){P(-w,y0+r,1,1,'rgba(10,6,2,.4)');P(w,y0+r,1,1,'rgba(10,6,2,.4)');P(1-w,y0+r,1,1,'rgba(10,6,2,.18)');P(w-1,y0+r,1,1,'rgba(10,6,2,.18)')}}
-   P(-6,y0+H-3,13,3,'rgba(10,6,2,.22)');
-   sx2.restore();
-   // umgeschlagenes Futter folgt der runden Öffnung
-   for(let r=0;r<H;r++){const w=wAt(r);if(w>0){const L=r<3||r>H-4?'#a89068':'#c8b088';P(-w-1,y0+r,1,1,L);P(w+1,y0+r,1,1,L);if(w>2){P(-w-2,y0+r,1,1,'#8a7050');P(w+2,y0+r,1,1,'#6a5438')}}}
-   // Hände halten die Mantelklappen
-   const rh=Math.round(H*.5),wh=wAt(rh);if(wh>0)peekHands=[wh,y0+rh]}}
- // Ärmel hängen an den Schultern, Hände auf Höhe der Theke
- for(let r=top+1;r<top+13;r++){const hw=hwAt(r);P(-hw-3,r,3,1,r<top+3?CL:CO);P(-hw-3,r,1,1,CK);P(hw+1,r,3,1,CD);P(hw+3,r,1,1,CK)}
- const hr=top+13,hwh=hwAt(hr);P(-hwh-3,hr,3,1,CK);P(hwh+1,hr,3,1,CK);P(-hwh-3,hr+1,3,2,G);P(-hwh-3,hr+2,3,1,GD);P(hwh+1,hr+1,3,2,G);P(hwh+1,hr+2,3,1,GD);P(-hwh-4,hr+1,1,1,G);
- if(peekHands){const [wh,hy2]=peekHands;P(-wh-2,hy2,3,2,G);P(-wh-2,hy2+1,3,1,GD);P(-wh-2,hy2,1,1,GL);P(wh,hy2,3,2,G);P(wh,hy2+1,3,1,GD);P(-wh-3,hy2+1,1,1,GD);P(wh+3,hy2+1,1,1,GD)}
- // Kragen
- P(-4,top-2,3,3,CL);P(2,top-2,3,3,CL);P(-4,top-2,1,3,CK);P(4,top-2,1,3,CK);P(-1,top-1,3,2,'#e8e0d0');P(0,top,1,3,'#8a2a2a');
- // oberer Goblin: Kopf mit langen Ohren, Sonnenbrille, Nase, Grinsen
- const hy=top-8+nod;P(-4,hy,9,7,G);P(-4,hy,9,1,GL);P(-4,hy+6,9,1,GD);P(-5,hy+1,1,5,GD);P(5,hy+1,1,5,GD);
- P(-8,hy+1,3,2,G);P(-9,hy,1,2,G);P(-10,hy-1,1,1,GD);P(-7,hy+2,1,1,'#e89a9a');P(6,hy+1,3,2,G);P(9,hy,1,2,G);P(10,hy-1,1,1,GD);P(7,hy+2,1,1,'#e89a9a');
- P(-4,hy+2,9,2,'#1a1020');P(-3,hy+2,3,2,'#2a2a48');P(1,hy+2,3,2,'#2a2a48');P(-3,hy+2,1,1,'#a8c8ff');P(1,hy+2,1,1,'#a8c8ff');
- P(0,hy+3,1,2,GD);P(-2,hy+5,5,1,'#2a1a10');P(-1,hy+5,1,1,'#fff8d0');P(1,hy+5,1,1,'#fff8d0');
- // Hut mit Band
- P(-6,hy-1,13,1,'#2a1e16');P(-6,hy-1,13,1,'#3a2a20');P(-4,hy-5,9,4,'#4a3a2a');P(-4,hy-5,9,1,'#5a4a3a');P(-4,hy-2,9,1,'#8a2a2a');P(0,hy-5,1,1,'#3a2a20');P(-6,hy,13,1,'rgba(0,0,0,.35)');
- sx2.setTransform(1,0,0,1,0,0)};
-const drawSellerHands=()=>{sx2.setTransform(2,0,0,2,Math.round(SW*SELLER_X),Math.round(SH*SELLER_Y));const bob=Math.round(Math.sin(performance.now()/1000*1.7)*.5),top=-27+bob,hr=top+13,hw=Math.round(5+(hr-top)/(-3-top)*2.5),P=(dx,dy,w,h,c)=>{sx2.fillStyle=c;sx2.fillRect(dx,dy,w,h)};
- P(-hw-3,hr-2,3,2,'#7a5a3a');P(-hw-3,hr-2,1,2,'#2a1a0e');P(-hw-3,hr,3,1,'#2a1a0e');P(-hw-3,hr+1,3,2,'#5fa04a');P(-hw-3,hr+2,3,1,'#3f7a32');P(-hw-4,hr+1,1,1,'#5fa04a');sx2.setTransform(1,0,0,1,0,0)};
+// Verkäufer: Goblin im Trenchcoat (Simons Vorlage), Augen weiterer Goblins in den Knopflöchern, steht hinter der Theke
+const SELLER_Y=.845;const sellerPos=()=>[SELLER_X*100,(SH*SELLER_Y-104)/SH*100];
+const SELL_IMG=new Image();SELL_IMG.src='data:image/png;base64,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';
+const sEyes=[{x:20,y:50,w:4,h:5,e:[[1,1],[1,2],[3,2]],dx:0,bl:0,nx:2000},{x:21,y:76,w:5,h:5,e:[[1,1],[1,2],[3,2]],dx:0,bl:0,nx:3500}];
+let sellerSmoke=[],smokeT=0,sellLastT=0;
+const drawSeller=()=>{if(!SELL_IMG.complete)return;const now=performance.now(),dt=Math.min(100,now-(sellLastT||now));sellLastT=now;const t=now/1000,bob=Math.round(Math.sin(t*1.7)*.5),nod=sellerNod>0?1:0;
+ const X=Math.round(SW*SELLER_X)-27,Y=Math.round(SH*SELLER_Y)-98+bob,HN=35;sx2.setTransform(1,0,0,1,0,0);
+ sx2.fillStyle='rgba(0,0,0,.4)';sx2.fillRect(X+4,Y+96-bob,48,3);
+ sx2.drawImage(SELL_IMG,0,HN,55,98-HN,X,Y+HN,55,98-HN);sx2.drawImage(SELL_IMG,0,0,55,HN,X,Y+nod,55,HN);
+ // Augen in den Knopflöchern: blinzeln und schauen herum (beim Spähen öfter)
+ for(const E of sEyes){E.nx-=dt*(peekT>0?3:1);if(E.nx<=0){if(Math.random()<.45){E.bl=150}else{E.dx=[-1,0,1][Math.floor(Math.random()*3)]}E.nx=900+Math.random()*2600}
+  if(E.bl>0){E.bl-=dt;continue}
+  for(const [ex,ey] of E.e){const xx=Math.max(0,Math.min(E.w-1,ex+E.dx));sx2.fillStyle=ey===1?'#fff6b0':'#ffd84a';sx2.fillRect(X+E.x+xx,Y+E.y+ey,1,1)}}
+ // Rauch der Zigarette
+ smokeT-=dt;if(smokeT<=0){smokeT=380+Math.random()*300;sellerSmoke.push({x:9.5,y:31,a:0,ph:Math.random()*6})}
+ sellerSmoke=sellerSmoke.filter(p=>(p.a+=dt)<2600);for(const p of sellerSmoke){const q=p.a/2600,yy=p.y-q*22,xx=p.x-2+Math.sin(p.ph+q*7)*1.6-q*3;sx2.fillStyle=`rgba(${190-q*40},${185-q*40},${180-q*40},${.75*(1-q)})`;sx2.fillRect(Math.round(X+xx),Math.round(Y+nod+yy),q>.5?2:1,1)}
+ // Glut glimmt
+ const gl=.5+.5*Math.sin(t*3.1);sx2.fillStyle=`rgba(255,${120+gl*80|0},40,${.5+gl*.5})`;sx2.fillRect(X+10,Y+nod+32,1,1)};
+const drawSellerHands=()=>{};
 const drawShop=()=>{if(!sback)return;const ph=dayPhase(),lt=dayLight(ph);sx2.drawImage(sback,0,0);drawView(ph,lt);sx2.drawImage(swover,0,0);drawClock(ph);drawFixtures();
  if(custs.some(c=>c.y<SH*(HZ+.04))){const dx=Math.round(SW*DOOR_X),dh=56,dy=Math.round(SH*HZ)-dh;sx2.fillStyle='#120804';sx2.fillRect(dx-13,dy,26,dh);sx2.fillStyle='#6b4426';sx2.fillRect(dx-13,dy,5,dh)}
  drawSeller();sx2.drawImage(scount,0,0);drawSellerHands();[...custs].sort((a,b)=>a.y-b.y).forEach(drawPerson);drawShopFx(ph,lt);
@@ -2302,7 +2273,7 @@ $('spclose').onclick=closePick;$('sdim').onclick=closePick;
 // Kunden und Verkäufer anklicken: sie regen sich auf
 const shopHit=(cx,cy)=>{const lx=cx/innerWidth*SW,ly=cy/innerHeight*SH,PK=CSC();let hit=null;
  for(const c of custs){if(c.a<.5)continue;const h=(c.dwarf?19:23)*PK;if(Math.abs(lx-c.x)<=5*PK&&ly<=c.y+2&&ly>=c.y-h-c.hop&&(!hit||c.y>hit.y))hit=c}
- if(hit)return hit;const sx=SW*SELLER_X,sy=SH*SELLER_Y;if(Math.abs(lx-sx)<=20&&ly<=sy&&ly>=sy-74)return'seller';return null};
+ if(hit)return hit;const sx=SW*SELLER_X,sy=SH*SELLER_Y;if(Math.abs(lx-sx)<=26&&ly<=sy&&ly>=sy-98)return'seller';return null};
 $('sbg').addEventListener('pointerdown',e=>{if(e.button)return;const h=shopHit(e.clientX,e.clientY);if(!h)return;initAudio();sfx.gob();
  if(h==='seller'){sellerNod=600;peekT=Math.max(peekT,0);say('sfloat','seller',pick(LINES.seller),sellerPos);return}
  h.hop=6*PKs();h.angry=1600;h.pokes=(h.pokes||0)+1;say('sfloat',h,pick(LINES.poke),custPos(h));
